@@ -216,6 +216,36 @@
   .showbox.big .sbrow span{font-size:10.5px}
   .showbox.big .sbhead span{font-size:11px}
 
+  /* ================= 요도바시 매장 수령 (맥미니 픽업 QR) ================= */
+  .pickupbox{margin-top:9px;border:1.5px solid #8A6A22;border-radius:13px;
+    background:linear-gradient(180deg,#FFFDF6,#FBF6E8);padding:9px 10px 8px;box-shadow:0 1px 0 rgba(138,106,34,.06)}
+  .pickupbox .pbhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+    border-bottom:1px dashed #E6D9B8;padding-bottom:5px}
+  .pickupbox .pbhead span{font-size:9.5px;font-weight:800;color:#7A5D18;letter-spacing:-.01em}
+  .pickupbox .pbhead em{font-style:normal;font-size:8.5px;color:#A59363;letter-spacing:-.01em;white-space:nowrap}
+  .pickupbox .pbtop{display:flex;gap:9px;margin-top:7px;align-items:center}
+  .pickupbox .pbqr{width:84px;height:84px;flex:none;background:#fff;border:1px solid #E6D9B8;border-radius:10px;padding:4px;cursor:pointer}
+  .pickupbox .pbqr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .pickupbox .pbno{flex:1;min-width:0}
+  .pickupbox .pbno .lb{display:block;font-size:8.5px;font-weight:800;color:#A59363;letter-spacing:-.01em}
+  .pickupbox .pbno b{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14.5px;font-weight:700;
+    letter-spacing:.02em;color:#3A2E10;line-height:1.2;font-variant-numeric:tabular-nums;word-break:break-all}
+  .pickupbox .pbno b + .lb{margin-top:5px}
+  .pickupbox .pbrow{display:flex;gap:7px;font-size:10px;margin-top:4px;line-height:1.4}
+  .pickupbox .pbrow span{flex:0 0 62px;color:#A59363;font-weight:700;font-size:9.5px}
+  .pickupbox .pbrow b{color:#1D1915;font-weight:700;letter-spacing:-.01em;word-break:keep-all}
+  .pickupbox .pbrow b.warn{color:#B23A31}
+  .pickupbox .pbfoot{margin-top:7px;padding-top:5px;border-top:1px dashed #E6D9B8;font-size:9px;color:#6E665C;font-weight:600}
+  .pickupbox.big .pbqr{width:108px;height:108px}
+  .pickupbox.big .pbno b{font-size:18px}
+  .pickupbox.big .pbrow{font-size:11.5px}
+  .pickupbox.big .pbrow span{font-size:10.5px}
+  .pacts{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+  .pacts .btn{flex:1;justify-content:center;text-align:center;font-size:11px;padding:8px 6px;border-radius:10px;white-space:nowrap}
+  .ypick{margin:9px 0 0;padding:8px 10px;border-radius:11px;background:#FCF6E8;border:1px solid #EADCBE;font-size:9.5px;line-height:1.55;color:var(--dim)}
+  .ypick b{color:#8A6A16;font-weight:750}
+  .ypick .jn{font-family:"IBM Plex Mono",monospace;letter-spacing:.01em;color:#6B5313;word-break:break-all}
+
   /* ================= WEATHER ================= */
   .wx{background:linear-gradient(158deg,#F2F8FC 0%,#FFFFFF 72%);border:1px solid #D9E5EF;border-radius:16px;
     padding:11px 12px;margin-bottom:13px;box-shadow:var(--sh)}
@@ -2066,6 +2096,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
       <div class="srow" id="spNoteRow"><span class="k">메모</span><span class="v" id="spNote">—</span></div>
       <div class="srow" id="spBadgeRow" style="display:none"><span class="k">확인</span><span class="v" id="spBadge">—</span></div>
       <div id="spShowBox"></div>
+      <div id="spPickupBox"></div>
       <div id="spTrackBox"></div>
       <div class="mnbox" id="spMenuBox" style="display:none;margin:8px 0 0">
         <div class="mnhead"><span>추천 메뉴 · 실측 가격</span></div>
@@ -2159,8 +2190,8 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
-<script src="./qr-data.js?v=18"></script>
-<script src="./data.js?v=23"></script>
+<script src="./qr-data.js?v=19"></script>
+<script src="./data.js?v=24"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -2608,6 +2639,7 @@ function qrFlightName(){ return qrFlight === 'bx617' ? 'BX617 · 김해→간사
 function qrSlotLabel(slot){
   if(slot === 'vjw') return '입국심사·세관 QR';
   if(slot === 'joypass') return '간사이 조이 패스 QR';
+  if(slot === 'yodobashi') return '요도바시 매장 수령 QR · 맥미니 M6';
   return '탑승권 QR · ' + (slot.indexOf('bx608') >= 0 ? 'BX608' : 'BX617');
 }
 
@@ -2751,9 +2783,26 @@ function joypassSlotHtml(pid){
   return qrSlotHtml(pid, 'joypass', '🎟️', '간사이 조이 패스 (3개 시설)', 'Have Fun in Kansai · Ticket ' + (jp.no || ''), extra);
 }
 
+/* 요도바시 슬롯 — QR 아래에 주문·수령번호·보관기한·수령장소·원문 링크를 붙인다 */
+function yodobashiSlotHtml(pid){
+  if(typeof PICKUP === 'undefined') return '';
+  var p = PICKUP;
+  var extra = '<div class="ypick">' +
+    '注文 <b class="jn">' + esc(p.order) + '</b> · 受取 <b class="jn">' + esc(p.no) + '</b><br>' +
+    esc(p.item) + ' · <b>' + esc(p.price) + '</b><br>' +
+    '受取期限 <b class="jn">' + esc(p.keep) + '</b> · ' + esc(p.place) + '<br>' +
+    'QR은 <b>1회용</b>이에요. 직원이 스캔하고, 여권(본인확인)을 보여 달라거나 「受け取りのお願いメール」 확인을 요청할 수 있어요.' +
+  '</div>' +
+  '<div class="pacts">' +
+    '<a class="btn lnk" target="_blank" rel="noopener" href="' + p.url + '">🔗 원문 QR 페이지</a>' +
+    '<button class="btn" data-copy="' + esc(p.no) + '">📋 受取番号 복사</button>' +
+  '</div>';
+  return qrSlotHtml(pid, 'yodobashi', '🛒', '요도바시 매장 수령 · 맥미니 M6', '注文 ' + p.order + ' · 受取 ' + p.no, extra);
+}
+
 function renderQR(){
   var pid = state.profile, m = member(pid) || MEMBERS[0];
-  var total = (qrHas(pid,'vjw')?1:0) + (qrHas(pid,'joypass')?1:0) + (qrHas(pid,'flight_bx617')?1:0) + (qrHas(pid,'flight_bx608')?1:0) + (yamatoHas(pid)?1:0);
+  var total = (qrHas(pid,'vjw')?1:0) + (qrHas(pid,'joypass')?1:0) + (qrHas(pid,'flight_bx617')?1:0) + (qrHas(pid,'flight_bx608')?1:0) + (yamatoHas(pid)?1:0) + ((pid === 'hyeoksan' && qrHas(pid,'yodobashi'))?1:0);
   var seg = '<div class="qseg">' +
     '<button class="' + (qrFlight === 'bx617' ? 'on' : '') + '" data-qract="flight" data-f="bx617">✈️ BX617 출국 12/8' + (qrHas(pid,'flight_bx617') ? '<i class="qhas"></i>' : '') + '</button>' +
     '<button class="' + (qrFlight === 'bx608' ? 'on' : '') + '" data-qract="flight" data-f="bx608">✈️ BX608 귀국 12/10' + (qrHas(pid,'flight_bx608') ? '<i class="qhas"></i>' : '') + '</button>' +
@@ -2767,6 +2816,7 @@ function renderQR(){
     '</div>' +
     qrSlotHtml(pid, 'vjw', '🛂', '일본 입국심사·세관', 'VISIT JAPAN WEB · 입국·세관', '') +
     joypassSlotHtml(pid) +
+    (pid === 'hyeoksan' ? yodobashiSlotHtml(pid) : '') +
     qrSlotHtml(pid, qrSlotKey(), '✈️', '항공 모바일 탑승권', qrFlightName(), seg) +
     yamatoSlotHtml(pid) +
     '<p class="qnote"><b>바로 열려요.</b> 입국심사·세관 QR과 간사이 조이 패스 QR은 앱에 미리 담겨 있어 코드 입력 없이 바로 뜹니다. <b>교체</b>로 올린 이미지는 이 브라우저(localStorage)에만 저장되고 다른 사람 폰에서는 보이지 않아요. <b>삭제</b>하면 기본 QR도 숨겨지고, 그 아래 <b>기본 QR 다시 표시</b>로 되돌릴 수 있습니다. (등록 ' + total + '개)</p>' +
@@ -2958,6 +3008,38 @@ function showBoxHTML(s, big){
     '<div class="sbrow"><span>席 / プラン</span><b>' + esc(sh.seat) + ' · ' + esc(sh.plan) + '</b></div>' +
     (s.resvDl ? '<div class="sbfoot">변경·취소 ' + esc(s.resvDl) + '까지 · 핫페퍼 예약</div>'
               : (s.resv ? '<div class="sbfoot">핫페퍼 예약 · 취소 규정: 당일 14시 이후 1인 ¥2,000</div>' : '')) +
+  '</div>';
+}
+/* ------------------------------------------------------------
+   🛒 요도바시 매장 수령 (맥미니 M6) — 주문·수령번호·보관기한·QR
+   QR 은 QR_DEFAULT.hyeoksan.yodobashi 내장(1회용). 수령은 본인(권혁산) 몫이라
+   다른 프로필에서는 슬롯을 띄우지 않는다.
+   ------------------------------------------------------------ */
+function pickupQR(){
+  var h = (typeof QR_DEFAULT !== 'undefined' && QR_DEFAULT.hyeoksan) ? QR_DEFAULT.hyeoksan.yodobashi : null;
+  return (h && h.img) ? h.img : '';
+}
+function pickupBoxHTML(s, big){
+  if(!s || !s.pickup || typeof PICKUP === 'undefined') return '';
+  var p = PICKUP, qr = pickupQR();
+  return '<div class="pickupbox' + (big ? ' big' : '') + '">' +
+    '<div class="pbhead"><span>🛒 요도바시 매장 수령 · 맥미니 M6</span><em>店舗受取QR</em></div>' +
+    '<div class="pbtop">' +
+      (qr ? '<button class="pbqr" data-qract="open" data-slot="yodobashi" aria-label="요도바시 수령 QR 크게 보기"><img src="' + qr + '" alt="요도바시 매장 수령 QR"></button>' : '') +
+      '<div class="pbno">' +
+        '<span class="lb">注文番号</span><b>' + esc(p.order) + '</b>' +
+        '<span class="lb">受取番号</span><b>' + esc(p.no) + '</b>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pbrow"><span>商品</span><b>' + esc(p.item) + ' · ' + esc(p.price) + '</b></div>' +
+    '<div class="pbrow"><span>受取期限</span><b class="warn">' + esc(p.keep) + '까지 보관</b></div>' +
+    '<div class="pbrow"><span>受取場所</span><b>' + esc(p.place) + '</b></div>' +
+    '<div class="pacts">' +
+      '<button class="btn pri" data-qract="open" data-slot="yodobashi">📲 QR 크게 보기</button>' +
+      '<a class="btn lnk" target="_blank" rel="noopener" href="' + p.url + '">🔗 원문 QR</a>' +
+      '<button class="btn" data-copy="' + esc(p.no) + '">📋 受取番号 복사</button>' +
+    '</div>' +
+    '<div class="pbfoot">QR은 <b>1회용</b> — 카운터에서 직원이 스캔해요. 여권(본인확인)과 「받으러 오라는 안내 메일」 확인을 요청할 수 있어요.</div>' +
   '</div>';
 }
 function resvHTML(s){
@@ -3282,6 +3364,7 @@ function itemHTML(s){
       (s.sub ? '<div class="sub">' + esc(s.sub) + '</div>' : '') +
       (s.badge ? '<div class="badge ' + (s.badgeType||'info') + '">' + (s.badgeType==='warn'?'⚠️ ':s.badgeType==='ok'?'✓ ':'ℹ️ ') + esc(s.badge) + '</div>' : '') +
       showBoxHTML(s) +
+      pickupBoxHTML(s) +
       trackBoxHTML(s) +
       (s.note ? '<p class="note">' + esc(s.note) + '</p>' : '') +
       menuHTML(s) +
@@ -3592,6 +3675,7 @@ function openSpot(id){
     $('#spBadgeRow').style.display = 'none';
   }
   $('#spShowBox').innerHTML = showBoxHTML(s, true);
+  $('#spPickupBox').innerHTML = pickupBoxHTML(s, true);
   $('#spTrackBox').innerHTML = trackBoxHTML(s);
   var smb = $('#spMenuBox');
   if(s.menu && s.menu.length){
@@ -4630,7 +4714,19 @@ document.addEventListener('click', function(e){
     var act = qa.getAttribute('data-qract');
     var qs = qa.getAttribute('data-slot') || qrSlotKey();
     if(act === 'close'){ closeQR(); return; }
-    if(act === 'open'){ openQR(qa.getAttribute('data-slot')); return; }
+    if(act === 'open'){
+      var oSlot = qa.getAttribute('data-slot');
+      /* 요도바시 수령 QR 은 권혁산 님 슬롯 — 다른 프로필에서 눌렀으면 프로필을 먼저 바꾼다 */
+      if(oSlot === 'yodobashi' && state.profile !== 'hyeoksan'){
+        state.profile = 'hyeoksan'; save(); renderProfiles();
+        if($('#tab-food').classList.contains('on')) renderCalc();
+        if($('#tab-prep').classList.contains('on')) renderPrep();
+        if($('#tab-budget').classList.contains('on')) renderBudget();
+      }
+      if($('#spotSheet').classList.contains('on')) closeSpot();
+      openQR(oSlot);
+      return;
+    }
     if(act === 'pick'){ qrPickFile(state.profile, qs); return; }
     if(act === 'del'){ qrDelete(qs); return; }
     if(act === 'view'){ openQRView(qs); return; }
