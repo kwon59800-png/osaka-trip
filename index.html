@@ -317,6 +317,7 @@
   .btn:active{transform:scale(.97)}
   .btn.pri{color:#fff;background:var(--coral);border-color:var(--coral)}
   .btn.ghost{background:transparent}
+  .btn.promo{color:#7A4A05;background:#FDEFD6;border-color:#E6C892;font-weight:750}
 
   /* ================= 📸 사진 번역 ================= */
   .trhead{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px;box-shadow:var(--sh)}
@@ -880,6 +881,7 @@
   .sact button{border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:650}
   .sact button.pri{background:var(--coral);border-color:var(--coral);color:#fff}
   .sact a.lnk{flex:1 1 100%;justify-content:center;padding:10px 8px;font-size:12px;border-radius:11px;color:#A96A1B;background:#FBF0DE;border-color:#EBD9BC;font-weight:700}
+  .sact a.lnk.promo{color:#7A4A05;background:#FDEFD6;border-color:#E6C892;font-weight:800}
   .btn.lnk{color:#A96A1B;background:#FBF0DE;border-color:#EBD9BC}
   .mmemo{width:100%;margin-top:10px;border:1px solid var(--line2);background:#FCF8F0;border-radius:11px;padding:10px;font-family:inherit;font-size:12px;line-height:1.55;min-height:64px;resize:vertical;color:var(--ink)}
   .mmemo:focus{outline:none;border-color:var(--coral);background:#fff}
@@ -2127,6 +2129,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
         <span class="cap"><span id="spPhotoCap"></span><em>사진 크게 보기</em></span>
       </button>
       <div class="sact">
+        <a class="btn lnk promo" id="spPromo" target="_blank" rel="noopener" style="display:none">💳 현대카드 5% 즉시할인</a>
         <a class="btn lnk" id="spLink" target="_blank" rel="noopener">🔗 후기·예약</a>
         <button class="pri" id="spMap">🗺️ 길찾기</button>
         <button id="spCopy">📋 주소 복사</button>
@@ -2209,7 +2212,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
 <script src="./qr-data.js?v=20"></script>
-<script src="./data.js?v=33"></script>
+<script src="./data.js?v=34"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -3410,6 +3413,7 @@ function itemHTML(s){
       spotPhotoHTML(s) +
       '<div class="acts">' +
         (s.q ? '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s.q) + '">🗺️ 길찾기</a>' : '') +
+        (s.promo ? '<a class="btn promo" target="_blank" rel="noopener" href="' + s.promo.u + '" title="' + esc(s.promo.t) + '">💳 현대카드 5%</a>' : '') +
         (s.link ? '<a class="btn lnk" target="_blank" rel="noopener" href="' + s.link.u + '" title="' + esc(s.link.t) + '에서 후기·예약 보기">🔗 후기·예약</a>' : '') +
         (s.jp ? '<button class="btn" data-copy="' + esc(s.jp) + '">📋 주소</button>' : '') +
         (JP_SHOW[s.id] ? '<button class="btn" data-jp="' + s.id + '">🇯🇵 보여주기</button>' : '') +
@@ -3741,6 +3745,9 @@ function openSpot(id){
   var lk = $('#spLink');
   if(s.link){ lk.href = s.link.u; lk.title = s.link.t + '에서 후기·예약 보기'; lk.style.display = ''; }
   else { lk.removeAttribute('href'); lk.style.display = 'none'; }
+  var pr = $('#spPromo');
+  if(s.promo){ pr.href = s.promo.u; pr.title = s.promo.t; pr.style.display = ''; }
+  else { pr.removeAttribute('href'); pr.style.display = 'none'; }
   $('#spotSheet').classList.add('on');
 }
 function closeSpot(){ $('#spotSheet').classList.remove('on'); }
