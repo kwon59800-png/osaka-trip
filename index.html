@@ -2200,7 +2200,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
 <script src="./qr-data.js?v=20"></script>
-<script src="./data.js?v=26"></script>
+<script src="./data.js?v=28"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -4925,7 +4925,9 @@ document.addEventListener('visibilitychange', function(){
 /* ================= v3 · 다음 일정 바 · 일본어 모달 · N빵 정산 · 타임라인 · 바운스 ================= */
 var JP_SHOW = {
   'd1-7':  { ja:'着払いの荷物を受け取りに来ました。（名前：KWON HYUKSAN）', ko:'착불 택배 수령하러 왔어요. (이름: KWON HYUKSAN)', tel:'072-460-2955' },
-  'd2-1b': { ja:'駐車サービスをお願いします。', ko:'주차 정산 부탁해요. 영수증과 주차권을 함께 드릴게요.', tel:null },
+  'd2-1':  { ja:'ネットで注文した商品を受け取りに来ました。（注文番号 7582274357）', ko:'인터넷으로 주문한 상품을 받으러 왔어요. (주문번호 7582274357)', tel:'06-4802-1010' },
+  'd2-1b': { ja:'4名です。', ko:'4명이에요.', tel:null },
+  'd2-4e': { ja:'免税でお願いします。', ko:'면세로 부탁해요.', tel:'06-6634-1111' },
   'd1-10': { ja:'予約なしですが、4名入れますか？', ko:'예약 없이 왔는데, 4명 들어갈 수 있을까요?', tel:null },
   'd1-8':  { ja:'チェックインをお願いします。（予約名：KWON HYUKSAN）', ko:'체크인 부탁해요. (예약자명: KWON HYUKSAN)', tel:null }
 };
