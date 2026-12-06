@@ -2200,7 +2200,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
 <script src="./qr-data.js?v=20"></script>
-<script src="./data.js?v=29"></script>
+<script src="./data.js?v=30"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -2787,7 +2787,8 @@ function joypassSlotHtml(pid){
   var extra = '<div class="jpass">' +
     '<b>티켓 <span class="jn">' + esc(jp.no || '') + '</span></b> · KKday #' + esc(jp.order || '') + '<br>' +
     '유효 <span class="jn">' + JOYPASS_VALID + '</span> · 첫 스캔 후 7일<br>' +
-    '시설 입구에서 이 QR을 보여주고 <b>1회 차감</b> — 같은 시설은 두 번 못 들어가요. 3개 시설까지 쓸 수 있어요.' +
+    '시설 입구에서 이 QR을 보여주고 <b>1회 차감</b> — 같은 시설은 두 번 못 들어가요. 3개 시설까지 쓸 수 있어요.<br>' +
+    '빅카메라 난바는 <b>1F 종합안내 카운터</b>에서 <b>¥1,000 상품권</b>으로 교환(여권 원본·1인 1매) — 주류에도 쓸 수 있어요.' +
   '</div>';
   return qrSlotHtml(pid, 'joypass', '🎟️', '간사이 조이 패스 (3개 시설)', 'Have Fun in Kansai · Ticket ' + (jp.no || ''), extra);
 }
@@ -3177,7 +3178,7 @@ function wxPaint(data, mode, ts){
     wxCell(WX_DAYS[2], 'kansai', '12/10 목', '간사이공항', data, fb);
   var n = (data && data.osaka && data.osaka[WX_DAYS[1]]) ? data.osaka[WX_DAYS[1]].night : null;
   var night = n ? ('🌙 12/9 밤 오사카 <b>' + n.t + '°</b> · ' + wxLabel(n.code) +
-    (n.pop != null ? ' · 강수 ' + n.pop + '%' : '') + ' — 하루카스 → 진베에 이동 시간대') : '';
+    (n.pop != null ? ' · 강수 ' + n.pop + '%' : '') + ' — 빅카메라 → 진베에 이동 시간대') : '';
   var pops = [], hasPop = false;
   [['osaka',0],['kyoto',1],['kansai',2]].forEach(function(x){
     var v = (data && data[x[0]] && data[x[0]][WX_DAYS[x[1]]]) ? data[x[0]][WX_DAYS[x[1]]] : null;
@@ -4011,7 +4012,7 @@ var CAR_PARK = [
     { rank:'1순위', n:'미쓰이 리파크 이나리 1초메 제5 (三井のリパーク 稲荷1丁目第5)', d:'호텔과 같은 동네 · 24시간 · 20분 ¥220 · 입고 후 24시간 최대 ¥1,400(반복) · 39대 · 높이 2m', q:'三井のリパーク 稲荷1丁目第5 大阪市浪速区稲荷1-6-22' },
     { rank:'2순위', n:'타임즈 이나리 1초메 제2 (タイムズ稲荷1丁目第2)', d:'호텔 바로 옆 동네 · 24시간 · 30분 ¥220(8:00–24:00) · 24시간 최대 ¥1,200 · 6대 · 높이 2.1m', q:'タイムズ稲荷1丁目第2 大阪市浪速区稲荷1-11' }
   ]},
-  { area:'빅카메라 난바점 · 日本橋船着場 (12/9 17:36 주차)', note:'千日前2-10-1 · 위스키 쇼핑과 크루즈 선착장(도보 8분) 사이', opts:[
+  { area:'빅카메라 난바점 · 日本橋船着場 (12/9 17:36 주차)', note:'千日前2-10-1 · 크루즈 선착장 도보 8분 · 21:20 빅카메라에서 차로 5분', opts:[
     { rank:'1순위', n:'에스칼 난바 주차장 (エスカール難波駐車場)', d:'빅카메라 제휴 · 8:00–24:00 · 30분 ¥400 · ¥3,000↑ 1시간 무료, ¥6,000↑ 2시간 무료(당일 레시트+주차권 제시) · 72대', q:'エスカールなんば駐車場 大阪市中央区千日前2-10-1' },
     { rank:'2순위', n:'타임즈 호텔 로열 클래식 오사카 (タイムズホテルロイヤルクラシック大阪)', d:'7:00–24:00 · 30분 ¥400 · 평일 최대 ¥1,500 / 토·일·축 ¥2,300 · 79대 · 높이 2m · 빅카메라 도보권', q:'タイムズホテルロイヤルクラシック大阪 大阪市中央区難波4-3' }
   ]},
