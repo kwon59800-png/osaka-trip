@@ -2212,7 +2212,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
-<script src="./qr-data.js?v=20"></script>
+<script src="./qr-data.js?v=21"></script>
 <script src="./data.js?v=36"></script>
 <script>
 /* ============================================================
@@ -2657,7 +2657,15 @@ function qrHas(pid, slot){ return !!qrData(pid, slot); }
 function qrHasAny(pid){ return qrHas(pid,'vjw') || qrHas(pid,'joypass') || qrHas(pid,'flight_bx617') || qrHas(pid,'flight_bx608'); }
 function qrKB(url){ return Math.max(1, Math.round((url.length - url.indexOf(',') - 1) * 3 / 4 / 1024)); }
 function qrSlotKey(){ return 'flight_' + qrFlight; }
-function qrFlightName(){ return qrFlight === 'bx617' ? 'BX617 · 김해→간사이 12/8' : 'BX608 · 간사이→김해 12/10'; }
+/* 탑승권 좌석 — 모바일 탑승권(BCBP)에서 확인한 값. 없는 사람은 라벨에 좌석을 붙이지 않는다 */
+var BP_SEAT = { hyeoksan:{ bx617:'51A' }, sangwoo:{ bx617:'51C' }, jieun:{ bx617:'51D' } };
+function bpSeat(pid){ var s = BP_SEAT[pid]; return (s && s[qrFlight]) || ''; }
+function qrFlightName(pid){
+  var p = pid || state.profile;
+  var base = qrFlight === 'bx617' ? 'BX617 · 김해→간사이 12/8' : 'BX608 · 간사이→김해 12/10';
+  var seat = bpSeat(p);
+  return base + (seat ? ' · 좌석 ' + seat : '');
+}
 function qrSlotLabel(slot){
   if(slot === 'vjw') return '입국심사·세관 QR';
   if(slot === 'joypass') return '간사이 조이 패스 QR';
@@ -2828,6 +2836,18 @@ function yodobashiSlotHtml(pid){
   return qrSlotHtml(pid, 'yodobashi', '🛒', '요도바시 매장 수령 · 맥미니 M6', '注文 ' + p.order + (p.no ? ' · 受取 ' + p.no : ' · 受取番号 대기'), extra);
 }
 
+/* 탑승권 슬롯 부가 안내 — 좌석·탑승구·탑승 마감(BX617: 탑승구 8 · 16:05 탑승 시작 · 16:30 출발) */
+function flightExtra(pid){
+  var seat = bpSeat(pid);
+  if(!seat) return '';
+  var b617 = qrFlight === 'bx617';
+  return '<div class="jpass">' +
+    '<b>좌석 <span class="jn">' + esc(seat) + '</span></b> · 에어부산 ' + (b617 ? 'BX617' : 'BX608') +
+      (b617 ? ' · 탑승구 <span class="jn">8</span>' : '') + '<br>' +
+    (b617 ? '16:05 탑승 시작 · <b>16:20 탑승 마감</b>(출발 10분 전) · 탑승구는 바뀔 수 있어 공항 안내를 한 번 더 확인해요.<br>' : '') +
+    '게이트에서 이 QR을 그대로 스캐너에 비춰 주세요. 화면 밝기를 올리고 미리 띄워 두면 오프라인에서도 열려요.' +
+  '</div>';
+}
 function renderQR(){
   var pid = state.profile, m = member(pid) || MEMBERS[0];
   var total = (qrHas(pid,'vjw')?1:0) + (qrHas(pid,'joypass')?1:0) + (qrHas(pid,'flight_bx617')?1:0) + (qrHas(pid,'flight_bx608')?1:0) + (yamatoHas(pid)?1:0) + ((pickupOf(pid) && qrHas(pid,'yodobashi'))?1:0);
@@ -2845,9 +2865,9 @@ function renderQR(){
     qrSlotHtml(pid, 'vjw', '🛂', '일본 입국심사·세관', 'VISIT JAPAN WEB · 입국·세관', '') +
     joypassSlotHtml(pid) +
     (pickupOf(pid) ? yodobashiSlotHtml(pid) : '') +
-    qrSlotHtml(pid, qrSlotKey(), '✈️', '항공 모바일 탑승권', qrFlightName(), seg) +
+    qrSlotHtml(pid, qrSlotKey(), '✈️', '항공 모바일 탑승권', qrFlightName(pid), flightExtra(pid) + seg) +
     yamatoSlotHtml(pid) +
-    '<p class="qnote"><b>바로 열려요.</b> 입국심사·세관 QR과 간사이 조이 패스 QR은 앱에 미리 담겨 있어 코드 입력 없이 바로 뜹니다. <b>교체</b>로 올린 이미지는 이 브라우저(localStorage)에만 저장되고 다른 사람 폰에서는 보이지 않아요. <b>삭제</b>하면 기본 QR도 숨겨지고, 그 아래 <b>기본 QR 다시 표시</b>로 되돌릴 수 있습니다. (등록 ' + total + '개)</p>' +
+    '<p class="qnote"><b>바로 열려요.</b> 입국심사·세관 QR과 간사이 조이 패스 QR, BX617 탑승권 QR은 앱에 미리 담겨 있어 코드 입력 없이 바로 뜹니다. <b>교체</b>로 올린 이미지는 이 브라우저(localStorage)에만 저장되고 다른 사람 폰에서는 보이지 않아요. <b>삭제</b>하면 기본 QR도 숨겨지고, 그 아래 <b>기본 QR 다시 표시</b>로 되돌릴 수 있습니다. (등록 ' + total + '개)</p>' +
     '<div class="sact"><button class="pri" data-qract="close">닫기</button></div>';
 }
 
@@ -4579,7 +4599,7 @@ function renderPrep(){
 
     '<div class="sec" style="margin-top:18px"><h2>📲 내 QR 월렛</h2><span>' + esc(mm.name) + ' · 바로 열기</span></div>' +
     '<div class="qcard">' + qrPrepRows() + '</div>' +
-    '<p class="footnote" style="margin-top:8px">입국심사·세관 QR은 미리 담겨 있어 공항에서 두 번 탭이면 바로 떠요. 탑승권 QR은 <b>＋ QR 이미지 올리기</b>로 <b>' + esc(mm.name) + '</b> 님 기기에만 저장되고 다른 사람 폰에는 보이지 않습니다.</p>' +
+    '<p class="footnote" style="margin-top:8px">입국심사·세관 QR과 조이 패스 QR, BX617 탑승권 QR(혁산·상우·지은)은 앱에 미리 담겨 있어 공항에서 두 번 탭이면 바로 떠요. BX608(귀국) 탑승권 QR은 <b>＋ QR 이미지 올리기</b>로 <b>' + esc(mm.name) + '</b> 님 기기에만 저장되고 다른 사람 폰에는 보이지 않습니다.</p>' +
 
     '<div class="sec"><h2>🗓️ 사전 준비 타임라인</h2><span>11/27 기준</span></div>' +
     '<div class="steps">' + PREP_STEPS.map(function(s){
