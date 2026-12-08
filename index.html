@@ -645,7 +645,7 @@
   .bhero .big small{font-size:13px;font-weight:650;color:var(--dim);margin-left:3px}
   .bhero .bsub{font-size:10.5px;color:var(--dim);margin-top:3px}
   .bhero .bsub b{font-weight:700;color:var(--ink)}
-  /* 현지 지출(환전·트래블월렛) 블록 */
+  /* 현지 지출(엔화 현금) 블록 */
   .bhero .lbox{margin-top:9px;border:1px solid #BFD8D4;background:linear-gradient(150deg,#EAF6F4 0%,#F4FBFA 100%);border-radius:13px;padding:9px 11px}
   .bhero .lhead{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .bhero .lhead b{font-size:10.5px;font-weight:750;color:#1F5E55;letter-spacing:-.01em}
@@ -2213,7 +2213,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
 <script src="./qr-data.js?v=23"></script>
-<script src="./data.js?v=36"></script>
+<script src="./data.js?v=40"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -4142,7 +4142,7 @@ function myTotals(pid){
   });
   return { jpy:jpy, krw:krw, total: jpy * state.rate / 100 + krw };
 }
-/* --- 현지 지출(환전·트래블월렛 필요액) — 사전결제(prepaid) 항목은 뺀다 --- */
+/* --- 현지 지출(엔화 현금 필요액) — 사전결제(prepaid) 항목은 뺀다 --- */
 function isPrepaid(c){ return !!c.prepaid; }
 function localTotals(){
   var jpy = 0, krw = 0;
@@ -4165,7 +4165,7 @@ function myLocal(pid){
 function localBoxHTML(){
   var lt = localTotals(), ml = myLocal(state.profile);
   return '<div class="lbox" id="localBox">' +
-    '<div class="lhead"><b>🇯🇵 현지 지출 (환전·트래블월렛 필요)</b><span class="ltag">사전결제 제외</span></div>' +
+    '<div class="lhead"><b>🇯🇵 현지 지출 (엔화 현금 필요)</b><span class="ltag">사전결제 제외</span></div>' +
     '<div class="lmain"><span class="lyen" id="localYen">¥' + num(Math.round(lt.jpy)) + '</span><span class="lkrw" id="localKrw">' + won(lt.total) + '</span></div>' +
     '<div class="lmine" id="localMine">' + esc(member(state.profile).name) + ' 몫 <b>¥' + num(Math.round(ml.jpy)) + '</b> · <b>' + won(ml.total) + '</b></div>' +
     '<div class="lnote">사전결제·12/3 온라인 결제 제외 · 현지 결제 기준 (위스키·면세 쇼핑 별도)</div>' +
@@ -4375,7 +4375,7 @@ function renderBudget(){
     '<div class="sec"><h2>📊 경비 총괄</h2><span>4인 전체</span></div>' +
     '<div class="btable">' +
       '<div class="btrow"><span>예상 지출 총액</span><b id="tbTotal">' + num(t.total) + '원</b></div>' +
-      '<div class="btrow loc"><span>└ 현지 지출 (환전·트래블월렛)</span><b id="tbLocal">' + num(lt.total) + '원</b></div>' +
+      '<div class="btrow loc"><span>└ 현지 지출 (엔화 현금)</span><b id="tbLocal">' + num(lt.total) + '원</b></div>' +
       '<div class="btrow soft"><span>└ 선결제 (한국에서 결제 완료)</span><b id="tbPre">' + num(t.total - lt.total) + '원</b></div>' +
       '<div class="btrow hi' + (left < 0 ? ' over' : '') + '"><span id="tbLeftLab">' + (left >= 0 ? '예산(한국 약값) 대비 여유' : '예산(한국 약값) 초과') + '</span><b id="tbLeft">' + num(Math.abs(left)) + '원</b></div>' +
     '</div>' +
@@ -4643,9 +4643,9 @@ function renderPrep(){
 
     '<div class="sec"><h2>🏧 간사이공항 T1 ATM · 엔화 인출</h2><span>착륙 후 첫 동선</span></div>' +
     '<div class="fcard" style="border-left:3px solid #C79A00">' +
-      '<p class="fdesc" style="margin-top:0"><b>1층 국제선 도착 로비 — 세븐뱅크(SEVEN BANK) ATM</b><br>24시간 · 한국어 화면 · 기기 수수료 110~220엔</p>' +
-      '<p class="fdesc"><b>2층 (렌터카·철도 연결통로 이동 동선) — 이온은행(AEON) ATM</b><br>24시간 · 트래블월렛 VISA로 기기 수수료 무료 사례 다수</p>' +
-      '<p class="fdesc">· 트래블월렛 <b>실물 카드</b> 지참 + 앱에서 <b>엔화 미리 충전</b> 필수<br>· ATM 통화 선택은 반드시 <b>엔화(JPY)</b> — 원화(KRW) 선택하면 이중환전<br>· 톨비·야마토 착불 <b>¥1,335</b>까지 생각해 <b>1~2만 엔</b> 인출 권장</p>' +
+      '<p class="fdesc" style="margin-top:0"><b>1층 국제선 도착 로비 (10번 부스·에스컬레이터 앞) — 세븐뱅크(SEVEN BANK) ATM</b><br>24시간 · 한국어 화면 · 줄이 길 수 있어요</p>' +
+      '<p class="fdesc"><b>2층 중앙 (23번 부스 · ANA 카운터/Tasty Street 맞은편) — 세븐뱅크(SEVEN BANK) ATM</b><br>24시간 · 렌터카·철도 연결통로 동선이라 한가해요</p>' +
+      '<p class="fdesc">· 토스뱅크 <b>체크카드 + 외화통장</b> 연결 → 세븐뱅크 출금 수수료 <b>0엔</b> (월 5회·US$700까지)<br>· 카드 삽입 → 한국어 → 출금 → 보통예금 → <b>엔화(JPY) 선택</b> (원화 KRW 선택은 이중환전)<br>· 엔화가 모자라면 토스 앱에서 원화→엔화 즉시 환전 후 인출<br>· 톨비·야마토 착불 <b>¥1,335</b>까지 생각해 <b>1~2만 엔</b> 인출 권장</p>' +
       '<div class="acts" style="display:flex;gap:6px;margin-top:9px">' +
         '<a class="btn" target="_blank" rel="noopener" href="' + gmap('関西国際空港 第1ターミナル セブン銀行ATM') + '">🗺️ T1 ATM 길찾기</a>' +
         '<button class="btn" data-qract="open" data-slot="yamato">📦 야마토 수령번호</button>' +
