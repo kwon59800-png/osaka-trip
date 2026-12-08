@@ -2213,7 +2213,7 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
 <script src="./qr-data.js?v=23"></script>
-<script src="./data.js?v=41"></script>
+<script src="./data.js?v=42"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -2547,7 +2547,11 @@ function num(n){ return (Math.round(n||0)).toLocaleString('ko-KR'); }
 function yen(n){ return '¥' + num(n); }
 function won(n){ return num(n) + '원'; }
 function krwOf(item){ return item.cur === 'JPY' ? item.amt * state.rate / 100 : item.amt; }
-function gmap(q){ return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q || ''); }
+function gmap(q){
+  /* v42: 목적지가 숙소 카드처럼 차량 네비 목적지가 따로 있는 경우 s.nav(좌표)를 우선한다 */
+  if(q && typeof q === 'object') q = q.nav || q.q || q.title;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q || '');
+}
 function fm(mins){
   if(!mins) return '0분';
   var h = Math.floor(mins/60), m = mins%60;
@@ -3433,7 +3437,7 @@ function itemHTML(s){
       menuHTML(s) +
       spotPhotoHTML(s) +
       '<div class="acts">' +
-        (s.q ? '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s.q) + '">🗺️ 길찾기</a>' : '') +
+        (s.q ? '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s) + '">🗺️ 길찾기</a>' : '') +
         (s.coupon ? '<a class="btn coupon" target="_blank" rel="noopener" href="' + s.coupon.u + '" title="' + esc(s.coupon.t) + '">🎟️ 빅카메라 주류 3% 쿠폰</a>' : '') +
         (s.promo ? '<a class="btn promo" target="_blank" rel="noopener" href="' + s.promo.u + '" title="' + esc(s.promo.t) + '">💳 현대카드 5% 할인 바로가기</a>' : '') +
         (s.link ? '<a class="btn lnk" target="_blank" rel="noopener" href="' + s.link.u + '" title="' + esc(s.link.t) + '에서 후기·예약 보기">🔗 후기·예약</a>' : '') +
@@ -3635,7 +3639,7 @@ function drawMap(key, extraId){
     var mk = L.marker([s.lat, s.lng], { icon:icon }).addTo(M.group);
     mk.bindPopup('<b>' + esc(s.title) + '</b><br><span class="pm">' + esc(s.t || '') + (s.day ? ' · DAY ' + s.day : '') + '</span><br>' +
       (s.id && String(s.id).indexOf('shop') !== 0 ? '<a href="#" data-open="' + s.id + '">장소 상세 보기 →</a>' : '') +
-      '<a href="' + gmap(s.q || s.title) + '" target="_blank" rel="noopener" style="margin-left:8px">길찾기 →</a>');
+      '<a href="' + gmap(s) + '" target="_blank" rel="noopener" style="margin-left:8px">길찾기 →</a>');
     M.markers[s.id] = mk;
     pts.push([s.lat, s.lng]);
   });
@@ -3678,7 +3682,7 @@ function renderMapList(){
     var sub = s.day === 0 ? '리쿼샵' : ('DAY ' + s.day + ' · ' + s.t);
     return '<div class="spotrow" data-focus="' + s.id + '"><span class="num" style="--c:' + c + '">' + (s._n || (idx + 1)) + '</span>' +
       '<div><div class="nm">' + esc(s.title) + '</div><div class="tm">' + esc(sub) + '</div></div>' +
-      (s.q ? '<a class="go" target="_blank" rel="noopener" href="' + gmap(s.q) + '">길찾기</a>' : '') + '</div>';
+      (s.q ? '<a class="go" target="_blank" rel="noopener" href="' + gmap(s) + '">길찾기</a>' : '') + '</div>';
   }).join('');
 }
 
@@ -3754,7 +3758,7 @@ function openSpot(id){
   }
   $('#spMemo').value = (m.spotNotes && m.spotNotes[s.id]) || '';
   renderSpotPhoto();
-  $('#spMap').onclick = function(){ window.open(gmap(s.q || s.title), '_blank', 'noopener'); };
+  $('#spMap').onclick = function(){ window.open(gmap(s), '_blank', 'noopener'); };
   $('#spCopy').onclick = function(){ if(s.jp) copyText(s.jp); };
   var jpD = JP_SHOW[s.id];
   var jb = $('#spJpShow');
@@ -3803,7 +3807,7 @@ function renderFood(){
       menuHTML(s) +
       (s.alt ? '<div class="altline">' + esc(s.alt) + '</div>' : '') +
       '<div class="acts" style="display:flex;gap:5px;margin-top:8px">' +
-        '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s.q) + '">🗺️ 길찾기</a>' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s) + '">🗺️ 길찾기</a>' +
         (s.link ? '<a class="btn lnk" target="_blank" rel="noopener" href="' + s.link.u + '" title="' + esc(s.link.t) + '에서 후기·예약 보기">🔗 후기·예약</a>' : '') +
         '<button class="btn" data-copy="' + esc(s.jp) + '">📋 주소 복사</button>' +
       '</div></div>';
@@ -3817,7 +3821,7 @@ function renderFood(){
       '<p class="fdesc">' + esc(s.d) + '</p>' +
       bannerHTML(s.id, s.ph) +
       '<div class="acts" style="display:flex;gap:5px;margin-top:8px">' +
-        '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s.q) + '">🗺️ 길찾기</a>' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + gmap(s) + '">🗺️ 길찾기</a>' +
         '<button class="btn" data-copy="' + esc(s.jp) + '">📋 주소 복사</button></div></div>';
   }).join('');
 
@@ -4050,9 +4054,10 @@ function togglePlanB(id, btn){
 
 /* ---- v4: 렌터카 대시보드 (2026-11-27 확인 기준 · 요금은 현지 표지판 우선) ---- */
 var CAR_PARK = [
-  { area:'호텔 링크스 난바 (12/8 밤 · 12/9 아침)', note:'호텔: 大阪市浪速区稲荷1-9-27', opts:[
-    { rank:'1순위', n:'미쓰이 리파크 이나리 1초메 제5 (三井のリパーク 稲荷1丁目第5)', d:'호텔과 같은 동네 · 24시간 · 20분 ¥220 · 입고 후 24시간 최대 ¥1,400(반복) · 39대 · 높이 2m', q:'三井のリパーク 稲荷1丁目第5 大阪市浪速区稲荷1-6-22' },
-    { rank:'2순위', n:'타임즈 이나리 1초메 제2 (タイムズ稲荷1丁目第2)', d:'호텔 바로 옆 동네 · 24시간 · 30분 ¥220(8:00–24:00) · 24시간 최대 ¥1,200 · 6대 · 높이 2.1m', q:'タイムズ稲荷1丁目第2 大阪市浪速区稲荷1-11' }
+  { area:'호텔 링크스 난바 (12/8 밤 · 12/9 밤 · 12/10 아침)', note:'목적지: 호텔 도보 1분 주차장 · 호텔 주소 大阪市浪速区稲荷1-9-27 (전용 주차장 없음)', opts:[
+    { rank:'1순위', n:'パーキングプレイスN゜77 NAMBA (파킹 플레이스 N゜77 난바)', d:'호텔 바로 옆 · 24시간 · 20분 ¥200 · 입고 후 24시간 최대 ¥1,400(1회 적용) · 4대 · 높이 2.0m·폭 1.9m·길이 5.0m·2t · 06-6473-9911 · 34.6650111, 135.4913073 — 네비 목적지는 여기로', q:'34.6650111,135.4913073' },
+    { rank:'2순위', n:'ONE PARK 稲荷 (원파크 이나리 · 만차 시 바로 옆)', d:'稲荷1-8-8 · 23대 · 24시간 · 8:00–24:00 30분 ¥200 / 24:00–8:00 60분 ¥100 · 24시간 최대 ¥1,400(반복) · 34.6650545, 135.4918243', q:'34.6650545,135.4918243' },
+    { rank:'3순위', n:'미쓰이 리파크 이나리 1초메 제5 (三井のリパーク 稲荷1丁目第5)', d:'호텔과 같은 동네 · 24시간 · 20분 ¥220 · 입고 후 24시간 최대 ¥1,400(반복) · 39대 · 높이 2m', q:'三井のリパーク 稲荷1丁目第5 大阪市浪速区稲荷1-6-22' }
   ]},
   { area:'빅카메라 난바점 · 日本橋船着場 (12/9 17:36 주차)', note:'千日前2-10-1 · 크루즈 선착장 도보 8분 · 21:20 빅카메라에서 차로 5분', opts:[
     { rank:'1순위', n:'에스칼 난바 주차장 (エスカール難波駐車場)', d:'빅카메라 제휴 · 8:00–24:00 · 30분 ¥400 · ¥3,000↑ 1시간 무료, ¥6,000↑ 2시간 무료(당일 레시트+주차권 제시) · 72대', q:'エスカールなんば駐車場 大阪市中央区千日前2-10-1' },
@@ -4086,8 +4091,17 @@ function carSheetHTML(){
     '<div class="acts" style="display:flex;gap:5px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=34.4211,135.3304">🗺️ 반납 장소 지도</a>' +
     '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=34.4211,135.3304">🧭 반납 길찾기</a>' +
     '<button class="btn" data-copy="大阪府泉佐野市下瓦屋4丁目1-15">📋 주소 복사</button></div></div>';
-  h += '<div class="car-sec"><h4>🅿️ 일정별 주차장 1·2순위</h4>' +
-    '<p class="cs-sub">2026-11-27 확인 기준 — 요금은 예고 없이 바뀌니 현지 표지판 우선으로 봐줘.</p>';
+  /* v42: 숙소 주차 목적지 — 호텔 건물 앞 대신 호텔 도보 1분 주차장으로 네비를 찍는다 */
+  h += '<div class="car-sec"><h4>🅿️ 숙소 주차 목적지 — パーキングプレイスN゜77 NAMBA</h4>' +
+    '<p class="cs-sub">Hotel Links Namba(大阪市浪速区稲荷1-9-27)는 전용 주차장이 없어요. 네비 목적지는 건물 앞이 아니라 <b>호텔 도보 1분</b> 24시간 코인파킹 <b>パーキングプレイスN゜77 NAMBA</b> (稲荷1-10 · 20분 ¥200 · 입고 후 24시간 최대 ¥1,400 · 4대 · 높이 2.0m · 06-6473-9911) <b class="mono">34.6650111, 135.4913073</b>으로 찍으세요. 세우고 나면 호텔 입구까지 도보 1분이에요.<br>4대뿐이라 만차면 바로 옆 <b>ONE PARK 稲荷</b> (稲荷1-8-8 · 23대 · 8:00–24:00 30분 ¥200 / 24:00–8:00 60분 ¥100 · 24시간 최대 ¥1,400 반복) <b class="mono">34.6650545, 135.4918243</b>로 들어가면 돼요.</p>' +
+    '<div class="acts" style="display:flex;gap:5px;flex-wrap:wrap">' +
+    '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=34.6650111,135.4913073&travelmode=driving">🧭 주차장 길찾기</a>' +
+    '<a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?cid=18408616837214972643">🗺️ 주차장 정보</a>' +
+    '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=34.6650545,135.4918243&travelmode=driving">🧭 만차 시 ONE PARK</a>' +
+    '<button class="btn" data-copy="大阪市浪速区稲荷1-10">📋 주차장 주소</button>' +
+    '<button class="btn" data-copy="大阪市浪速区稲荷1-9-27">📋 호텔 주소</button></div></div>';
+  h += '<div class="car-sec"><h4>🅿️ 일정별 주차장 1~3순위</h4>' +
+    '<p class="cs-sub">2026-12-08 확인 기준 — 요금은 예고 없이 바뀌니 현지 표지판 우선으로 봐줘.</p>';
   CAR_PARK.forEach(function(sec){
     h += '<h4 style="margin:12px 0 2px;font-size:12.5px">📍 ' + esc(sec.area) + '</h4>' +
       '<p class="cs-sub">' + esc(sec.note) + '</p>';
@@ -4626,7 +4640,7 @@ function renderPrep(){
         b.rows.map(function(r){ return '<div class="row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join('') +
         '<div class="acts" style="display:flex;gap:5px;margin-top:8px">' +
           (b.jp ? '<button class="btn" data-copy="' + esc(b.jp) + '">📋 주소 복사</button>' : '') +
-          (b.q ? '<a class="btn" target="_blank" rel="noopener" href="' + gmap(b.q) + '">🗺️ 길찾기</a>' : '') +
+          (b.q ? '<a class="btn" target="_blank" rel="noopener" href="' + gmap(b) + '">🗺️ 길찾기</a>' : '') +
         '</div></div>';
     }).join('') +
 
@@ -5022,7 +5036,7 @@ function renderNextBar(){
     return;
   }
   var remain = spotDate(s).getTime() - now.getTime();
-  bar.innerHTML = '<span class="nb-tag">다음 일정 · ' + fmtRemain(remain) + '</span><span class="nb-txt"><b>' + s.t + '</b> ' + esc(shortTitle(s)) + '</span><a class="nb-go" target="_blank" rel="noopener" href="' + gmap(s.q || s.title) + '">길찾기</a>' + (SIM ? '<button class="nb-sim" id="nbSimOff" type="button">끄기</button>' : '');
+  bar.innerHTML = '<span class="nb-tag">다음 일정 · ' + fmtRemain(remain) + '</span><span class="nb-txt"><b>' + s.t + '</b> ' + esc(shortTitle(s)) + '</span><a class="nb-go" target="_blank" rel="noopener" href="' + gmap(s) + '">길찾기</a>' + (SIM ? '<button class="nb-sim" id="nbSimOff" type="button">끄기</button>' : '');
   var off2 = $('#nbSimOff'); if(off2) off2.onclick = clearSim;
 }
 function isNowSpot(s){
