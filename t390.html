@@ -13,29 +13,25 @@
 </head>
 <body>
 <div class="row">
-  <iframe id="ph" src="./index.html?h=1"></iframe>
+  <iframe id="ph" src="about:blank"></iframe>
   <pre id="out">측정 대기…</pre>
 </div>
 <script>
-  // 검수 하네스에서만 서비스워커 등록을 막는다(캐시 간섭 제거)
-  window.__noSW = true;
-  window.measure = function(){
-    var f = document.getElementById('ph').contentWindow, d = f.document;
-    var n = d.getElementById('nav'), dock = d.getElementById('dock'), di = d.getElementById('dockIn');
-    var r = n.getBoundingClientRect(), dr = dock.getBoundingClientRect(), dir = di.getBoundingClientRect();
-    var cs = f.getComputedStyle(n), dcs = f.getComputedStyle(dock), dics = f.getComputedStyle(di);
-    return {
-      viewport: [f.innerWidth, f.innerHeight],
-      scrollY: f.scrollY, docH: d.documentElement.scrollHeight,
-      navTop: +r.top.toFixed(1), navBottom: +r.bottom.toFixed(1), navH: +r.height.toFixed(1),
-      gapBottom: +(f.innerHeight - r.bottom).toFixed(1),
-      navPos: cs.position, dockPos: dcs.position, dockH: +dr.height.toFixed(1),
-      dockInPos: dics.position, dockInTop: +dir.top.toFixed(1), dockInBottom: +dir.bottom.toFixed(1),
-      bodyPadBottom: f.getComputedStyle(d.body).paddingBottom,
-      overflowY: f.getComputedStyle(d.documentElement).overflowY
-    };
+  var fr = document.getElementById('ph');
+  fr.src = './index.html?h=' + Date.now();
+  window.jump = function(y){ fr.contentWindow.scrollTo({top:y,left:0,behavior:'instant'}); };
+  window.scan = function(list){
+    var f = fr.contentWindow, d = f.document, n = d.getElementById('nav');
+    var out = [];
+    list.forEach(function(y){
+      window.jump(y);
+      var r = n.getBoundingClientRect(), di = d.getElementById('dockIn').getBoundingClientRect();
+      out.push({asked:y, scrollY:f.scrollY, navTop:Math.round(r.top), navBottom:Math.round(r.bottom),
+                dockInBottom:Math.round(di.bottom), vh:f.innerHeight, docH:d.documentElement.scrollHeight,
+                bodyPad:getComputedStyle(d.body).paddingBottom, mainPad:getComputedStyle(d.querySelector('main')).paddingBottom});
+    });
+    return out;
   };
-  window.scrollApp = function(y){ document.getElementById('ph').contentWindow.scrollTo(0, y); };
 </script>
 </body>
 </html>
