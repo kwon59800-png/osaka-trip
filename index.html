@@ -2912,7 +2912,7 @@ function flightExtra(pid){
       (b617 ? ' · 탑승구 <span class="jn">8</span>' : '') + '<br>' +
     (b617
       ? '16:05 탑승 시작 · <b>16:20 탑승 마감</b>(출발 10분 전) · 탑승구는 바뀔 수 있어 공항 안내를 한 번 더 확인해요.<br>'
-      : '항공권 <span class="jn">' + esc(ticket || '—') + '</span> · 예약 <span class="jn">KAYTPM</span><br>' +
+      : (ticket ? '항공권 <span class="jn">' + esc(ticket) + '</span> · ' : '') + '예약 <span class="jn">KAYTPM</span><br>' +
         '탑승구는 출발 당일 공항 안내로 확인 — 보통 출발 30분 전부터 탑승해요.<br>') +
     '게이트에서 이 QR을 그대로 스캐너에 비춰 주세요. 화면 밝기를 올리고 미리 띄워 두면 오프라인에서도 열려요.' +
   '</div>';
