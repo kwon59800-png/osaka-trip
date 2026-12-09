@@ -2236,8 +2236,8 @@ h1 .ch{display:inline-block;animation:h1rise .58s cubic-bezier(.34,1.56,.64,1) b
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 데이터 파일은 메인 스크립트보다 먼저 동기 로드 (UI/로직은 이 파일에만) -->
-<script src="./qr-data.js?v=24"></script>
-<script src="./data.js?v=46"></script>
+<script src="./qr-data.js?v=25"></script>
+<script src="./data.js?v=47"></script>
 <script>
 /* ============================================================
    오사카 2박 3일 · 2026-12-08 ~ 12-10
@@ -2682,7 +2682,7 @@ function qrDefault(pid, slot){ var d = qrDef(pid, slot); return (d && d.img && !
 function qrData(pid, slot){ return qrGet(pid, slot) || qrDefault(pid, slot); }
 function qrFromDefault(pid, slot){ return !qrGet(pid, slot) && !!qrDefault(pid, slot); }
 function qrHas(pid, slot){ return !!qrData(pid, slot); }
-function qrHasAny(pid){ return qrHas(pid,'vjw') || qrHas(pid,'joypass') || qrHas(pid,'flight_bx617') || qrHas(pid,'flight_bx608'); }
+function qrHasAny(pid){ return qrHas(pid,'vjw') || qrHas(pid,'customs') || qrHas(pid,'joypass') || qrHas(pid,'flight_bx617') || qrHas(pid,'flight_bx608'); }
 function qrKB(url){ return Math.max(1, Math.round((url.length - url.indexOf(',') - 1) * 3 / 4 / 1024)); }
 function qrSlotKey(){ return 'flight_' + qrFlight; }
 /* 탑승권 좌석 — 모바일 탑승권(BCBP)에서 확인한 값. 없는 사람은 라벨에 좌석을 붙이지 않는다 */
@@ -2696,6 +2696,7 @@ function qrFlightName(pid){
 }
 function qrSlotLabel(slot){
   if(slot === 'vjw') return '입국심사·세관 QR';
+  if(slot === 'customs') return '한국 입국 세관신고 QR';
   if(slot === 'joypass') return '간사이 조이 패스 QR';
   if(slot === 'yodobashi') return '요도바시 매장 수령 QR · 맥미니 M6';
   return '탑승권 QR · ' + (slot.indexOf('bx608') >= 0 ? 'BX608' : 'BX617');
@@ -2864,6 +2865,33 @@ function yodobashiSlotHtml(pid){
   return qrSlotHtml(pid, 'yodobashi', '🛒', '요도바시 매장 수령 · 맥미니 M6', '注文 ' + p.order + (p.no ? ' · 受取 ' + p.no : ' · 受取番号 대기'), extra);
 }
 
+/* ------------------------------------------------------------
+   🛃 한국 입국 세관신고 — 관세청 모바일 여행자 세관신고 (귀국 12/10 김해 입국)
+   · 권혁산 본인 신고분 1건만 담는다 → 다른 프로필에는 슬롯 자체가 뜨지 않는다
+   · 선언번호 M298S1272 · QR 0000001574401 · 맥미니 M6 1대 ¥133,800 · 예상세액 4,570원
+   · 「관세법 시행령」제37조 징수최저한(1만 원) 미만 → 세금 없이 게이트 통과 (자진신고 완료분)
+   ------------------------------------------------------------ */
+var CUSTOMS = {
+  hyeoksan: { no:'0000001574401', decl:'M298S1272', item:'맥미니 M6 1대 · ¥133,800', tax:'4,570원' }
+};
+function customsOf(pid){ return CUSTOMS[pid] || null; }
+function customsSlotHtml(pid){
+  var c = customsOf(pid);
+  if(!c) return '';
+  var extra = '<div class="jpass">' +
+    '<b>선언번호 <span class="jn">' + esc(c.decl) + '</span></b> · QR <span class="jn">' + esc(c.no) + '</span><br>' +
+    esc(c.item) + ' · 예상세액 <b>' + esc(c.tax) + '</b> — <b>징수최저한 1만 원 미만</b>이라 <b>세금 없이 게이트 통과</b><br>' +
+    '김해공항 입국장 <b>세관 모바일심사대</b>(또는 세관 직원)에 이 QR을 그대로 비추면 끝이에요. 신고서 재조회·수정은 관세청 모바일 세관신고의 <b>신고서 목록</b>에서 해요.' +
+  '</div>' +
+  '<div class="pacts">' +
+    '<button class="btn" data-copy="' + esc(c.no) + '">📋 QR 번호 복사</button>' +
+    '<button class="btn" data-copy="' + esc(c.decl) + '">📋 선언번호 복사</button>' +
+    '<a class="btn lnk" target="_blank" rel="noopener" href="https://m.customs.go.kr/">🛃 관세청 모바일 신고</a>' +
+  '</div>' +
+  '<p class="ynote">나머지 맥미니 1대는 동행이 각자 신고·휴대(이상우 님 受取 3384015987000010) — 영수증 지참.</p>';
+  return qrSlotHtml(pid, 'customs', '🛃', '한국 입국 세관신고 · 김해 12/10', '모바일 여행자 세관신고 · ' + c.decl, extra);
+}
+
 /* 탑승권 슬롯 부가 안내 — 좌석·탑승구·탑승 마감(BX617: 탑승구 8 · 16:05 탑승 시작 · 16:30 출발) */
 function flightExtra(pid){
   var seat = bpSeat(pid);
@@ -2878,7 +2906,7 @@ function flightExtra(pid){
 }
 function renderQR(){
   var pid = state.profile, m = member(pid) || MEMBERS[0];
-  var total = (qrHas(pid,'vjw')?1:0) + (qrHas(pid,'joypass')?1:0) + (qrHas(pid,'flight_bx617')?1:0) + (qrHas(pid,'flight_bx608')?1:0) + (yamatoHas(pid)?1:0) + ((pickupOf(pid) && qrHas(pid,'yodobashi'))?1:0);
+  var total = (qrHas(pid,'vjw')?1:0) + (qrHas(pid,'customs')?1:0) + (qrHas(pid,'joypass')?1:0) + (qrHas(pid,'flight_bx617')?1:0) + (qrHas(pid,'flight_bx608')?1:0) + (yamatoHas(pid)?1:0) + ((pickupOf(pid) && qrHas(pid,'yodobashi'))?1:0);
   var seg = '<div class="qseg">' +
     '<button class="' + (qrFlight === 'bx617' ? 'on' : '') + '" data-qract="flight" data-f="bx617">✈️ BX617 출국 12/8' + (qrHas(pid,'flight_bx617') ? '<i class="qhas"></i>' : '') + '</button>' +
     '<button class="' + (qrFlight === 'bx608' ? 'on' : '') + '" data-qract="flight" data-f="bx608">✈️ BX608 귀국 12/10' + (qrHas(pid,'flight_bx608') ? '<i class="qhas"></i>' : '') + '</button>' +
@@ -2891,11 +2919,12 @@ function renderQR(){
       '<button class="x" data-qract="close" aria-label="닫기">✕</button>' +
     '</div>' +
     qrSlotHtml(pid, 'vjw', '🛂', '일본 입국심사·세관', 'VISIT JAPAN WEB · 입국·세관', '') +
+    (customsOf(pid) ? customsSlotHtml(pid) : '') +
     joypassSlotHtml(pid) +
     (pickupOf(pid) ? yodobashiSlotHtml(pid) : '') +
     qrSlotHtml(pid, qrSlotKey(), '✈️', '항공 모바일 탑승권', qrFlightName(pid), flightExtra(pid) + seg) +
     yamatoSlotHtml(pid) +
-    '<p class="qnote"><b>바로 열려요.</b> 입국심사·세관 QR과 간사이 조이 패스 QR, BX617 탑승권 QR은 앱에 미리 담겨 있어 코드 입력 없이 바로 뜹니다. <b>교체</b>로 올린 이미지는 이 브라우저(localStorage)에만 저장되고 다른 사람 폰에서는 보이지 않아요. <b>삭제</b>하면 기본 QR도 숨겨지고, 그 아래 <b>기본 QR 다시 표시</b>로 되돌릴 수 있습니다. (등록 ' + total + '개)</p>' +
+    '<p class="qnote"><b>바로 열려요.</b> 입국심사·세관 QR과 한국 입국 세관신고 QR, 간사이 조이 패스 QR, BX617 탑승권 QR은 앱에 미리 담겨 있어 코드 입력 없이 바로 뜹니다. <b>교체</b>로 올린 이미지는 이 브라우저(localStorage)에만 저장되고 다른 사람 폰에서는 보이지 않아요. <b>삭제</b>하면 기본 QR도 숨겨지고, 그 아래 <b>기본 QR 다시 표시</b>로 되돌릴 수 있습니다. (등록 ' + total + '개)</p>' +
     '<div class="sact"><button class="pri" data-qract="close">닫기</button></div>';
 }
 
@@ -3468,6 +3497,7 @@ function itemHTML(s){
         (s.jp ? '<button class="btn" data-copy="' + esc(s.jp) + '">📋 주소</button>' : '') +
         (JP_SHOW[s.id] ? '<button class="btn" data-jp="' + s.id + '">🇯🇵 보여주기</button>' : '') +
         (PLAN_B[s.id] ? '<button class="btn" data-planb="' + s.id + '">' + (s.id === 'd1-10' ? '⏳' : '☔') + ' 대안 보기</button>' : '') +
+        (s.qrShortcut ? '<button class="btn pri" data-qract="open" data-slot="' + esc(s.qrShortcut.slot) + '"' + (s.qrShortcut.pid ? ' data-pid="' + esc(s.qrShortcut.pid) + '"' : '') + '>' + esc(s.qrShortcut.t) + '</button>' : '') +
         '<button class="btn ghost" data-open="' + s.id + '">상세</button>' +
       '</div>' +
       (PLAN_B[s.id] ? '<div class="planb" id="planb-' + s.id + '">' + planbHTML(s.id) + '</div>' : '') +
@@ -4582,6 +4612,8 @@ function qrPrepRows(){
     { slot:qrSlotKey(), ic:'✈️', t:'항공 탑승권 QR', s:qrFlightName() },
     { slot:'yamato', ic:'📦', t:'야마토 택배 수령', s:'마운자로 · 영업소 069681' }
   ];
+  /* 한국 입국 세관신고는 혁산 님 본인 신고분만 있어 그 프로필에서만 한 줄 뜬다 */
+  if(customsOf(pid)) rows.splice(1, 0, { slot:'customs', ic:'🛃', t:'한국 입국 세관신고 QR', s:'김해 12/10 · ' + customsOf(pid).decl });
   return rows.map(function(r){
     if(r.slot === 'yamato'){
       var ytk = yamatoGet(pid), yok = ytk.length === 12;
@@ -4639,7 +4671,7 @@ function renderPrep(){
 
     '<div class="sec" style="margin-top:18px"><h2>📲 내 QR 월렛</h2><span>' + esc(mm.name) + ' · 바로 열기</span></div>' +
     '<div class="qcard">' + qrPrepRows() + '</div>' +
-    '<p class="footnote" style="margin-top:8px">입국심사·세관 QR과 조이 패스 QR, BX617 탑승권 QR(혁산·상우·지은)은 앱에 미리 담겨 있어 공항에서 두 번 탭이면 바로 떠요. BX608(귀국) 탑승권 QR은 <b>＋ QR 이미지 올리기</b>로 <b>' + esc(mm.name) + '</b> 님 기기에만 저장되고 다른 사람 폰에는 보이지 않습니다.</p>' +
+    '<p class="footnote" style="margin-top:8px">입국심사·세관 QR과 한국 입국 세관신고 QR(혁산), 조이 패스 QR, BX617 탑승권 QR(혁산·상우·지은)은 앱에 미리 담겨 있어 공항에서 번 탭이면 바로 떠요. BX608(귀국) 탑승권 QR은 <b>＋ QR 이미지 올리기</b>로 <b>' + esc(mm.name) + '</b> 님 기기에만 저장되고 다른 사람 폰에는 보이지 않습니다.</p>' +
 
     '<div class="sec"><h2>🗓️ 사전 준비 타임라인</h2><span>11/27 기준</span></div>' +
     '<div class="steps">' + PREP_STEPS.map(function(s){
@@ -4694,7 +4726,7 @@ function renderPrep(){
 
     '<div class="sec"><h2>📝 ' + esc(mm.name) + ' 개인 메모</h2><span>자동 저장</span></div>' +
     '<textarea class="inp" id="memo" placeholder="쇼핑 리스트, 사온 것, 정산할 것…">' + esc(m.memo || '') + '</textarea>' +
-    '<p class="footnote">정보 기준 2026-12-09 · <b>앱 v46</b>(2026-12-09 15:20 갱신 — 고자부네 대신 골프5 伏見店·하루카스 300) — 버전 숫자가 v46이 아니면 <b>탭을 아래로 당겨 새로고침</b>하면 바로 갱신됩니다. 홈 화면에 추가하면 앱처럼 열려요 — Safari 공유 → <b>홈 화면에 추가</b>. 저장 데이터는 이 기기 브라우저에만 남습니다. 같은 링크를 4명이 각자 열면 체크리스트·메모·면세 계산기는 각자 폰에 따로 저장돼요.</p>';
+    '<p class="footnote">정보 기준 2026-12-09 · <b>앱 v47</b>(2026-12-09 23:30 갱신 — 비행 전 QR 월렛에 한국 입국 세관신고 QR 추가) — 버전 숫자가 v47이 아니면 <b>탭을 아래로 당겨 새로고침</b>하면 바로 갱신됩니다. 홈 화면에 추가하면 앱처럼 열려요 — Safari 공유 → <b>홈 화면에 추가</b>. 저장 데이터는 이 기기 브라우저에만 남습니다. 같은 링크를 4명이 각자 열면 체크리스트·메모·면세 계산기는 각자 폰에 따로 저장돼요.</p>';
 
   $('#prepbody').innerHTML = html;
 
@@ -5230,7 +5262,7 @@ if('serviceWorker' in navigator){
       swReloaded = true;
       location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=46').then(function(reg){
+    navigator.serviceWorker.register('./sw.js?v=47').then(function(reg){
       var kick = function(){ try{ reg.update(); }catch(e){} };
       kick();
       setTimeout(kick, 3000);
