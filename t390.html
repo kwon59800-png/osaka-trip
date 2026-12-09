@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390×844 검수용 하네스 (임시)</title>
+<style>
+  body{margin:0;background:#222;font-family:-apple-system,system-ui,sans-serif;color:#eee}
+  .row{display:flex;gap:10px;padding:10px;align-items:flex-start}
+  iframe{width:390px;height:844px;border:0;background:#fff;flex:none}
+  pre{font-size:11px;line-height:1.45;white-space:pre-wrap;margin:0}
+</style>
+</head>
+<body>
+<div class="row">
+  <iframe id="ph" src="./index.html?h=1"></iframe>
+  <pre id="out">측정 대기…</pre>
+</div>
+<script>
+  // 검수 하네스에서만 서비스워커 등록을 막는다(캐시 간섭 제거)
+  window.__noSW = true;
+  window.measure = function(){
+    var f = document.getElementById('ph').contentWindow, d = f.document;
+    var n = d.getElementById('nav'), dock = d.getElementById('dock'), di = d.getElementById('dockIn');
+    var r = n.getBoundingClientRect(), dr = dock.getBoundingClientRect(), dir = di.getBoundingClientRect();
+    var cs = f.getComputedStyle(n), dcs = f.getComputedStyle(dock), dics = f.getComputedStyle(di);
+    return {
+      viewport: [f.innerWidth, f.innerHeight],
+      scrollY: f.scrollY, docH: d.documentElement.scrollHeight,
+      navTop: +r.top.toFixed(1), navBottom: +r.bottom.toFixed(1), navH: +r.height.toFixed(1),
+      gapBottom: +(f.innerHeight - r.bottom).toFixed(1),
+      navPos: cs.position, dockPos: dcs.position, dockH: +dr.height.toFixed(1),
+      dockInPos: dics.position, dockInTop: +dir.top.toFixed(1), dockInBottom: +dir.bottom.toFixed(1),
+      bodyPadBottom: f.getComputedStyle(d.body).paddingBottom,
+      overflowY: f.getComputedStyle(d.documentElement).overflowY
+    };
+  };
+  window.scrollApp = function(y){ document.getElementById('ph').contentWindow.scrollTo(0, y); };
+</script>
+</body>
+</html>
